@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreListingRequest;
+use App\Http\Requests\UpdateListingRequest;
 use App\Models\Game;
 use App\Models\Listing;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -150,5 +152,67 @@ class ListingController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Your listing is live!']);
 
         return to_route('listings.index');
+    }
+
+    /**
+     * Show the logged-in user's own listings.
+     */
+    public function mine(Request $request): Response
+    {
+        return Inertia::render('listings/Mine', [
+            'listings' => $request->user()->listings()
+                ->with('game:id,name')
+                ->latest()
+                ->get()
+                ->map(fn (Listing $listing) => [
+                    'id' => $listing->id,
+                    'title' => $listing->title,
+                    'type' => $listing->type,
+                    'price' => $listing->price,
+                    'status' => $listing->status,
+                    'game' => $listing->game->name,
+                    'created_at' => $listing->created_at->diffForHumans(),
+                ]),
+        ]);
+    }
+
+    /**
+     * Show the form for editing a listing.
+     */
+    public function edit(Listing $listing): Response
+    {
+        Gate::authorize('update', $listing);
+
+        return Inertia::render('listings/Create', [
+            'games' => Game::query()->orderBy('name')->get(['id', 'name']),
+            'types' => Listing::TYPES,
+            'listing' => $listing->only(['id', 'game_id', 'type', 'title', 'description', 'price']),
+        ]);
+    }
+
+    /**
+     * Save changes to a listing.
+     */
+    public function update(UpdateListingRequest $request, Listing $listing): RedirectResponse
+    {
+        $listing->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Listing updated.']);
+
+        return to_route('listings.mine');
+    }
+
+    /**
+     * Remove a listing.
+     */
+    public function destroy(Listing $listing): RedirectResponse
+    {
+        Gate::authorize('delete', $listing);
+
+        $listing->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Listing deleted.']);
+
+        return to_route('listings.mine');
     }
 }

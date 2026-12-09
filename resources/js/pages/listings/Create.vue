@@ -1,26 +1,40 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import ListingController from '@/actions/App/Http/Controllers/ListingController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { create, index as listingsIndex } from '@/routes/listings';
+import { index as listingsIndex, mine } from '@/routes/listings';
 
-defineProps<{
+const props = defineProps<{
     games: { id: number; name: string }[];
     types: string[];
+    listing?: {
+        id: number;
+        game_id: number;
+        type: string;
+        title: string;
+        description: string;
+        price: string;
+    };
 }>();
 
 defineOptions({
     layout: {
-        breadcrumbs: [
-            { title: 'Marketplace', href: listingsIndex() },
-            { title: 'Sell something', href: create() },
-        ],
+        breadcrumbs: [{ title: 'Marketplace', href: listingsIndex() }],
     },
 });
+
+const isEditing = computed(() => props.listing !== undefined);
+
+const formAction = computed(() =>
+    props.listing
+        ? ListingController.update.form(props.listing.id)
+        : ListingController.store.form(),
+);
 
 const typeLabels: Record<string, string> = {
     account: 'Account',
@@ -34,25 +48,38 @@ const fieldClass =
 </script>
 
 <template>
-    <Head title="Sell something" />
+    <Head :title="isEditing ? 'Edit listing' : 'Sell something'" />
 
     <div class="flex max-w-2xl flex-col gap-6 p-4">
         <Heading
-            title="Sell something"
-            description="Create a new listing on the LootHub marketplace"
+            :title="isEditing ? 'Edit listing' : 'Sell something'"
+            :description="
+                isEditing
+                    ? 'Update the details of your listing'
+                    : 'Create a new listing on the LootHub marketplace'
+            "
         />
 
         <Form
-            v-bind="ListingController.store.form()"
+            v-bind="formAction"
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid gap-2">
                     <Label for="game_id">Game</Label>
-                    <select id="game_id" name="game_id" :class="[fieldClass, 'h-9']">
+                    <select
+                        id="game_id"
+                        name="game_id"
+                        :class="[fieldClass, 'h-9']"
+                    >
                         <option value="">Choose a game</option>
-                        <option v-for="game in games" :key="game.id" :value="game.id">
+                        <option
+                            v-for="game in games"
+                            :key="game.id"
+                            :value="game.id"
+                            :selected="listing?.game_id === game.id"
+                        >
                             {{ game.name }}
                         </option>
                     </select>
@@ -63,7 +90,12 @@ const fieldClass =
                     <Label for="type">Type</Label>
                     <select id="type" name="type" :class="[fieldClass, 'h-9']">
                         <option value="">Choose a type</option>
-                        <option v-for="type in types" :key="type" :value="type">
+                        <option
+                            v-for="type in types"
+                            :key="type"
+                            :value="type"
+                            :selected="listing?.type === type"
+                        >
                             {{ typeLabels[type] ?? type }}
                         </option>
                     </select>
@@ -76,6 +108,7 @@ const fieldClass =
                 <Input
                     id="title"
                     name="title"
+                    :default-value="listing?.title"
                     placeholder="e.g. Rank boost to Diamond"
                 />
                 <InputError :message="errors.title" />
@@ -87,6 +120,7 @@ const fieldClass =
                     id="description"
                     name="description"
                     rows="5"
+                    :value="listing?.description"
                     placeholder="What exactly is the buyer getting? Delivery time, requirements..."
                     :class="[fieldClass, 'py-2']"
                 />
@@ -101,15 +135,18 @@ const fieldClass =
                     type="number"
                     step="0.01"
                     min="1"
+                    :default-value="listing?.price"
                     placeholder="49.99"
                 />
                 <InputError :message="errors.price" />
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">Publish listing</Button>
+                <Button :disabled="processing">
+                    {{ isEditing ? 'Save changes' : 'Publish listing' }}
+                </Button>
                 <Link
-                    :href="listingsIndex()"
+                    :href="isEditing ? mine() : listingsIndex()"
                     class="text-sm text-muted-foreground underline-offset-4 hover:underline"
                 >
                     Cancel
