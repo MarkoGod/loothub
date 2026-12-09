@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreListingRequest;
 use App\Models\Game;
 use App\Models\Listing;
+use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,6 +72,60 @@ class ListingController extends Controller
                 'search' => $filters['search'] ?? '',
                 'sort' => $filters['sort'] ?? 'newest',
             ],
+        ]);
+    }
+
+    /**
+     * Show a single listing with its seller's rating and latest reviews.
+     */
+    public function show(Request $request, Listing $listing): Response
+    {
+        $listing->load([
+            'game:id,name,slug',
+            'seller' => fn ($query) => $query->select('id', 'name', 'created_at')
+                ->withAvg('reviewsReceived', 'rating')
+                ->withCount(['reviewsReceived', 'listings as sales_count' => fn ($q) => $q->where('status', 'sold')]),
+        ]);
+
+        $seller = $listing->seller;
+        $isOwn = $listing->user_id === $request->user()->id;
+
+        return Inertia::render('listings/Show', [
+            'listing' => [
+                'id' => $listing->id,
+                'title' => $listing->title,
+                'description' => $listing->description,
+                'type' => $listing->type,
+                'price' => $listing->price,
+                'status' => $listing->status,
+                'game' => $listing->game->name,
+                'game_slug' => $listing->game->slug,
+                'created_at' => $listing->created_at->diffForHumans(),
+                'is_own' => $isOwn,
+                'can_buy' => ! $isOwn && $listing->status === 'active',
+            ],
+            'seller' => [
+                'name' => $seller->name,
+                'member_since' => $seller->created_at->format('M Y'),
+                'rating' => $seller->reviews_received_avg_rating
+                    ? round((float) $seller->reviews_received_avg_rating, 1)
+                    : null,
+                'reviews_count' => $seller->reviews_received_count,
+                'sales_count' => $seller->sales_count,
+            ],
+            'reviews' => Review::query()
+                ->with('buyer:id,name')
+                ->where('seller_id', $seller->id)
+                ->latest()
+                ->take(5)
+                ->get()
+                ->map(fn (Review $review) => [
+                    'id' => $review->id,
+                    'rating' => $review->rating,
+                    'comment' => $review->comment,
+                    'buyer' => $review->buyer->name,
+                    'created_at' => $review->created_at->diffForHumans(),
+                ]),
         ]);
     }
 

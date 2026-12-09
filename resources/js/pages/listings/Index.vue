@@ -6,7 +6,7 @@ import StarRating from '@/components/StarRating.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { create, index as listingsIndex } from '@/routes/listings';
+import { create, index as listingsIndex, show } from '@/routes/listings';
 import { store as buy } from '@/routes/orders';
 
 type Listing = {
@@ -135,7 +135,7 @@ const selectClass =
             <div
                 v-for="listing in listings.data"
                 :key="listing.id"
-                class="flex flex-col gap-3 rounded-xl border border-sidebar-border/70 p-4 transition-colors hover:bg-accent/50 dark:border-sidebar-border"
+                class="relative flex flex-col gap-3 rounded-xl border border-sidebar-border/70 p-4 transition-colors hover:bg-accent/50 dark:border-sidebar-border"
             >
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-muted-foreground">
@@ -146,7 +146,12 @@ const selectClass =
                     </Badge>
                 </div>
 
-                <h2 class="font-medium leading-snug">{{ listing.title }}</h2>
+                <Link
+                    :href="show(listing.id)"
+                    class="font-medium leading-snug hover:underline underline-offset-4 after:absolute after:inset-0"
+                >
+                    {{ listing.title }}
+                </Link>
 
                 <div class="mt-auto flex items-end justify-between">
                     <span class="text-xl font-semibold">€{{ listing.price }}</span>
@@ -165,7 +170,7 @@ const selectClass =
                 <Badge v-if="listing.is_own" variant="outline" class="w-full py-1.5">
                     Your listing
                 </Badge>
-                <Button v-else as-child size="sm">
+                <Button v-else as-child size="sm" class="relative z-10">
                     <Link :href="buy(listing.id)" as="button" preserve-scroll>
                         Buy now
                     </Link>

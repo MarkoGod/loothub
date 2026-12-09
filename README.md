@@ -5,6 +5,7 @@ A small gaming marketplace where players buy and sell game accounts, items, boos
 ## Features
 
 - **Marketplace:** browse active listings with search, game and type filters, price sorting and pagination. Filters update the page without a reload, via Inertia partial visits.
+- **Listing page:** full description, price, the seller's rating, number of sales and their latest reviews.
 - **Sell something:** create a listing through a validated form (Form Request on the server, errors shown inline in Vue).
 - **Orders:** buy a listing in one click. The purchase runs in a database transaction with a row lock, so two buyers can't buy the same listing at the same time.
 - **Order workflow:** sellers move orders through `pending → in progress → completed`. A policy makes sure only the seller can do this.
@@ -12,7 +13,7 @@ A small gaming marketplace where players buy and sell game accounts, items, boos
 - **Events and queues:** `OrderPlaced` and `OrderStatusUpdated` events trigger **queued listeners** that email the seller and the buyer, so the request never waits on mail.
 - **Public REST API:** `GET /api/listings` and `GET /api/listings/{id}`, with API Resources, filters, pagination and rate limiting.
 - **Auth:** registration, login, email verification and 2FA from the Laravel Vue starter kit.
-- **Tests:** 65 feature tests (PHPUnit), covering filters, validation, purchases, authorization, notifications, reviews and the API.
+- **Tests:** 68 feature tests (PHPUnit), covering filters, validation, purchases, authorization, notifications, reviews and the API.
 
 ## Tech stack
 
@@ -94,9 +95,10 @@ app/
 └── Policies/               OrderPolicy
 resources/js/pages/
 ├── listings/Index.vue      marketplace with filters
+├── listings/Show.vue       listing page with seller reviews
 ├── listings/Create.vue     sell form
 └── orders/Index.vue        purchases and sales
-tests/Feature/              ListingIndexTest, ListingCreateTest, OrderTest, ReviewTest, ListingApiTest
+tests/Feature/              ListingIndexTest, ListingShowTest, ListingCreateTest, OrderTest, ReviewTest, ListingApiTest
 ```
 
 ## How I built it
@@ -105,6 +107,6 @@ I built this with AI coding tools (Claude Code) as a pair programmer. I set the 
 
 ## Ideas for next steps
 
-- Listing detail page and image uploads
+- Image uploads for listings
 - Real-time order updates with Laravel Reverb
 - Switch to MySQL and deploy
