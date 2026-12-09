@@ -3,8 +3,9 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { watchDebounced } from '@vueuse/core';
 import { reactive, watch } from 'vue';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { index as listingsIndex } from '@/routes/listings';
+import { create, index as listingsIndex } from '@/routes/listings';
 
 type Listing = {
     id: number;
@@ -74,11 +75,16 @@ const selectClass =
     <Head title="Marketplace" />
 
     <div class="flex h-full flex-1 flex-col gap-6 p-4">
-        <div>
-            <h1 class="text-2xl font-semibold">Marketplace</h1>
-            <p class="text-sm text-muted-foreground">
-                {{ listings.total }} active listings
-            </p>
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold">Marketplace</h1>
+                <p class="text-sm text-muted-foreground">
+                    {{ listings.total }} active listings
+                </p>
+            </div>
+            <Button as-child>
+                <Link :href="create()">Sell something</Link>
+            </Button>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">

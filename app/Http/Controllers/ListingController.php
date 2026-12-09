@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreListingRequest;
 use App\Models\Game;
 use App\Models\Listing;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,5 +62,28 @@ class ListingController extends Controller
                 'sort' => $filters['sort'] ?? 'newest',
             ],
         ]);
+    }
+
+    /**
+     * Show the form for creating a new listing.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('listings/Create', [
+            'games' => Game::query()->orderBy('name')->get(['id', 'name']),
+            'types' => Listing::TYPES,
+        ]);
+    }
+
+    /**
+     * Store a new listing for the logged-in user.
+     */
+    public function store(StoreListingRequest $request): RedirectResponse
+    {
+        $request->user()->listings()->create($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your listing is live!']);
+
+        return to_route('listings.index');
     }
 }
