@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Game;
+use App\Models\Listing;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ListingController extends Controller
+{
+    /**
+     * Show all active listings, with optional filters.
+     */
+    public function index(Request $request): Response
+    {
+        $filters = $request->validate([
+            'game' => ['nullable', 'string', 'exists:games,slug'],
+            'type' => ['nullable', 'string', 'in:'.implode(',', Listing::TYPES)],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', 'string', 'in:newest,price_asc,price_desc'],
+        ]);
+
+        $listings = Listing::query()
+            ->with(['game:id,name,slug', 'seller:id,name'])
+            ->where('status', 'active')
+            ->when($filters['game'] ?? null, fn (Builder $query, string $slug) => $query->whereRelation('game', 'slug', $slug))
+            ->when($filters['type'] ?? null, fn (Builder $query, string $type) => $query->where('type', $type))
+            ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where('title', 'like', "%{$search}%"))
+            ->when(
+                $filters['sort'] ?? 'newest',
+                fn (Builder $query, string $sort) => match ($sort) {
+                    'price_asc' => $query->orderBy('price'),
+                    'price_desc' => $query->orderByDesc('price'),
+                    default => $query->latest(),
+                },
+            )
+            ->paginate(12)
+            ->withQueryString()
+            ->through(fn (Listing $listing) => [
+                'id' => $listing->id,
+                'title' => $listing->title,
+                'type' => $listing->type,
+                'price' => $listing->price,
+                'game' => $listing->game->name,
+                'seller' => $listing->seller->name,
+                'created_at' => $listing->created_at->diffForHumans(),
+            ]);
+
+        return Inertia::render('listings/Index', [
+            'listings' => $listings,
+            'games' => Game::query()->orderBy('name')->get(['name', 'slug']),
+            'types' => Listing::TYPES,
+            'filters' => [
+                'game' => $filters['game'] ?? '',
+                'type' => $filters['type'] ?? '',
+                'search' => $filters['search'] ?? '',
+                'sort' => $filters['sort'] ?? 'newest',
+            ],
+        ]);
+    }
+}
