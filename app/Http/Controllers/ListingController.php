@@ -26,7 +26,12 @@ class ListingController extends Controller
         ]);
 
         $listings = Listing::query()
-            ->with(['game:id,name,slug', 'seller:id,name'])
+            ->with([
+                'game:id,name,slug',
+                'seller' => fn ($query) => $query->select('id', 'name')
+                    ->withAvg('reviewsReceived', 'rating')
+                    ->withCount('reviewsReceived'),
+            ])
             ->where('status', 'active')
             ->when($filters['game'] ?? null, fn (Builder $query, string $slug) => $query->whereRelation('game', 'slug', $slug))
             ->when($filters['type'] ?? null, fn (Builder $query, string $type) => $query->where('type', $type))
@@ -49,6 +54,10 @@ class ListingController extends Controller
                 'price' => $listing->price,
                 'game' => $listing->game->name,
                 'seller' => $listing->seller->name,
+                'seller_rating' => $listing->seller->reviews_received_avg_rating
+                    ? round((float) $listing->seller->reviews_received_avg_rating, 1)
+                    : null,
+                'seller_reviews' => $listing->seller->reviews_received_count,
                 'created_at' => $listing->created_at->diffForHumans(),
             ]);
 

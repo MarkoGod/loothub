@@ -59,4 +59,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(Listing::class);
     }
+
+    /**
+     * Reviews other users have left for this user as a seller.
+     *
+     * @return HasMany<Review, $this>
+     */
+    public function reviewsReceived(): HasMany
+    {
+        return $this->hasMany(Review::class, 'seller_id');
+    }
 }

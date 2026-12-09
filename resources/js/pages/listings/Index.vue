@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { watchDebounced } from '@vueuse/core';
 import { reactive, watch } from 'vue';
+import StarRating from '@/components/StarRating.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,8 @@ type Listing = {
     price: string;
     game: string;
     seller: string;
+    seller_rating: number | null;
+    seller_reviews: number;
     created_at: string;
 };
 
@@ -147,8 +150,15 @@ const selectClass =
 
                 <div class="mt-auto flex items-end justify-between">
                     <span class="text-xl font-semibold">€{{ listing.price }}</span>
-                    <span class="text-right text-xs text-muted-foreground">
-                        {{ listing.seller }}<br />{{ listing.created_at }}
+                    <span
+                        class="flex flex-col items-end gap-0.5 text-right text-xs text-muted-foreground"
+                    >
+                        <span>{{ listing.seller }}</span>
+                        <StarRating
+                            :rating="listing.seller_rating"
+                            :count="listing.seller_reviews"
+                        />
+                        <span>{{ listing.created_at }}</span>
                     </span>
                 </div>
 

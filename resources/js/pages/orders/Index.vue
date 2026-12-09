@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import ReviewForm from '@/components/ReviewForm.vue';
+import StarRating from '@/components/StarRating.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { index as listingsIndex } from '@/routes/listings';
@@ -15,6 +17,8 @@ type Order = {
     buyer: string;
     seller: string;
     created_at: string;
+    review: { rating: number; comment: string | null } | null;
+    can_review: boolean;
 };
 
 defineProps<{
@@ -83,6 +87,18 @@ function statusVariant(status: string) {
                     <Badge :variant="statusVariant(order.status)">
                         {{ statusLabels[order.status] }}
                     </Badge>
+                </div>
+
+                <ReviewForm v-if="order.can_review" :order-id="order.id" />
+
+                <div
+                    v-else-if="order.review"
+                    class="w-full text-sm text-muted-foreground"
+                >
+                    <StarRating :rating="order.review.rating" :show-count="false" />
+                    <span v-if="order.review.comment" class="ml-2 italic">
+                        "{{ order.review.comment }}"
+                    </span>
                 </div>
             </div>
         </section>

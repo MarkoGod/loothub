@@ -8,10 +8,11 @@ A small gaming marketplace where players buy and sell game accounts, items, boos
 - **Sell something:** create a listing through a validated form (Form Request on the server, errors shown inline in Vue).
 - **Orders:** buy a listing in one click. The purchase runs in a database transaction with a row lock, so two buyers can't buy the same listing at the same time.
 - **Order workflow:** sellers move orders through `pending → in progress → completed`. A policy makes sure only the seller can do this.
+- **Seller ratings:** after an order is completed, the buyer can rate the seller (1–5 stars plus a comment), once per order. Average ratings are calculated in the database with `withAvg` / `withCount` and shown on every listing.
 - **Events and queues:** `OrderPlaced` and `OrderStatusUpdated` events trigger **queued listeners** that email the seller and the buyer, so the request never waits on mail.
 - **Public REST API:** `GET /api/listings` and `GET /api/listings/{id}`, with API Resources, filters, pagination and rate limiting.
 - **Auth:** registration, login, email verification and 2FA from the Laravel Vue starter kit.
-- **Tests:** 59 feature tests (PHPUnit), covering filters, validation, purchases, authorization, notifications and the API.
+- **Tests:** 65 feature tests (PHPUnit), covering filters, validation, purchases, authorization, notifications, reviews and the API.
 
 ## Tech stack
 
@@ -84,18 +85,18 @@ GET /api/listings?game=world-of-warcraft&type=boost&per_page=5
 ```
 app/
 ├── Events/                 OrderPlaced, OrderStatusUpdated
-├── Http/Controllers/       ListingController, OrderController, Api/ListingController
-├── Http/Requests/          StoreListingRequest
+├── Http/Controllers/       ListingController, OrderController, ReviewController, Api/ListingController
+├── Http/Requests/          StoreListingRequest, StoreReviewRequest
 ├── Http/Resources/         ListingResource
 ├── Listeners/              queued listeners that send the notifications
-├── Models/                 Game, Listing, Order, User
+├── Models/                 Game, Listing, Order, Review, User
 ├── Notifications/          NewOrderNotification, OrderStatusNotification
 └── Policies/               OrderPolicy
 resources/js/pages/
 ├── listings/Index.vue      marketplace with filters
 ├── listings/Create.vue     sell form
 └── orders/Index.vue        purchases and sales
-tests/Feature/              ListingIndexTest, ListingCreateTest, OrderTest, ListingApiTest
+tests/Feature/              ListingIndexTest, ListingCreateTest, OrderTest, ReviewTest, ListingApiTest
 ```
 
 ## How I built it
@@ -105,6 +106,5 @@ I built this with AI coding tools (Claude Code) as a pair programmer. I set the 
 ## Ideas for next steps
 
 - Listing detail page and image uploads
-- Seller ratings and reviews
 - Real-time order updates with Laravel Reverb
 - Switch to MySQL and deploy

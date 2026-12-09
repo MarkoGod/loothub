@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['listing_id', 'buyer_id', 'price', 'status'])]
 class Order extends Model
@@ -61,5 +62,15 @@ class Order extends Model
     public function nextStatus(): ?string
     {
         return self::NEXT_STATUS[$this->status] ?? null;
+    }
+
+    /**
+     * The buyer's review of this order, if they left one.
+     *
+     * @return HasOne<Review, $this>
+     */
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
     }
 }

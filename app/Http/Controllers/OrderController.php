@@ -32,9 +32,11 @@ class OrderController extends Controller
             'buyer' => $order->buyer->name,
             'seller' => $order->listing->seller->name,
             'created_at' => $order->created_at->diffForHumans(),
+            'review' => $order->review?->only(['rating', 'comment']),
+            'can_review' => $user->can('review', $order),
         ];
 
-        $relations = ['listing.game', 'listing.seller', 'buyer'];
+        $relations = ['listing.game', 'listing.seller', 'buyer', 'review'];
 
         return Inertia::render('orders/Index', [
             'purchases' => Order::query()
