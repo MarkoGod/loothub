@@ -106,9 +106,3 @@ tests/Feature/              ListingIndexTest, ListingShowTest, ListingCreateTest
 ## How I built it
 
 I built this with AI coding tools (Claude Code) as a pair programmer. I set the direction, ran every step locally, reviewed the generated code, and tested each feature in the browser and with the test suite before moving on. I used it to learn the Laravel way of doing things (Form Requests, Policies, queued listeners, API Resources) quickly, while making sure I understand what every part does and why.
-
-## Ideas for next steps
-
-- Image uploads for listings
-- Real-time order updates with Laravel Reverb
-- Switch to MySQL and deploy
