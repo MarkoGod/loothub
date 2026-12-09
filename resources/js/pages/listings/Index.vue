@@ -6,9 +6,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { create, index as listingsIndex } from '@/routes/listings';
+import { store as buy } from '@/routes/orders';
 
 type Listing = {
     id: number;
+    is_own: boolean;
     title: string;
     type: string;
     price: string;
@@ -149,6 +151,15 @@ const selectClass =
                         {{ listing.seller }}<br />{{ listing.created_at }}
                     </span>
                 </div>
+
+                <Badge v-if="listing.is_own" variant="outline" class="w-full py-1.5">
+                    Your listing
+                </Badge>
+                <Button v-else as-child size="sm">
+                    <Link :href="buy(listing.id)" as="button" preserve-scroll>
+                        Buy now
+                    </Link>
+                </Button>
             </div>
         </div>
 

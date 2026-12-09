@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Store } from '@lucide/vue';
+import { BookOpen, FolderGit2, LayoutGrid, ShoppingBag, Store } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as listingsIndex } from '@/routes/listings';
+import { index as ordersIndex } from '@/routes/orders';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -28,6 +29,11 @@ const mainNavItems: NavItem[] = [
         title: 'Marketplace',
         href: listingsIndex(),
         icon: Store,
+    },
+    {
+        title: 'Orders',
+        href: ordersIndex(),
+        icon: ShoppingBag,
     },
 ];
 

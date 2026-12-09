@@ -43,6 +43,7 @@ class ListingController extends Controller
             ->withQueryString()
             ->through(fn (Listing $listing) => [
                 'id' => $listing->id,
+                'is_own' => $listing->user_id === $request->user()->id,
                 'title' => $listing->title,
                 'type' => $listing->type,
                 'price' => $listing->price,
