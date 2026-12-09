@@ -27,7 +27,7 @@ A small gaming marketplace where players buy and sell game accounts, items, boos
 ## Running it locally
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/loothub.git
+git clone https://github.com/MarkoGod/loothub.git
 cd loothub
 composer install
 npm install
